@@ -145,6 +145,7 @@ const App: React.FC = () => {
                 >
                   <option value={PageSize.Letter}>US Letter (8.5" x 11")</option>
                   <option value={PageSize.A4}>A4 (210mm x 297mm)</option>
+                  <option value={PageSize.Photo4x6}>Photo (4" x 6")</option>
                 </select>
               </div>
 

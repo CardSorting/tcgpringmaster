@@ -11,6 +11,7 @@ interface CardSlotProps {
   onUpdate: (id: string, updates: Partial<CardData>) => void;
   onRemove: (id: string) => void;
   onGenerateClick: (id: string) => void;
+  rotate?: number; // degrees
 }
 
 export const CardSlot: React.FC<CardSlotProps> = ({ 
@@ -21,7 +22,8 @@ export const CardSlot: React.FC<CardSlotProps> = ({
   variant,
   onUpdate, 
   onRemove,
-  onGenerateClick
+  onGenerateClick,
+  rotate = 0
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -68,11 +70,18 @@ export const CardSlot: React.FC<CardSlotProps> = ({
       )}
 
       {card.imageUrl ? (
-        <>
+        <div className="w-full h-full flex items-center justify-center overflow-hidden">
           <img 
             src={card.imageUrl} 
             alt="Card" 
-            className="w-full h-full object-cover" 
+            className="object-cover transition-transform duration-300" 
+            style={{ 
+              transform: `rotate(${rotate}deg)`,
+              width: rotate !== 0 ? height : '100%',
+              height: rotate !== 0 ? width : '100%',
+              minWidth: rotate !== 0 ? height : '100%',
+              minHeight: rotate !== 0 ? width : '100%',
+            }}
           />
           {/* Hover Actions (No Print) */}
           <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 no-print z-20">
@@ -90,7 +99,7 @@ export const CardSlot: React.FC<CardSlotProps> = ({
               Replace
             </button>
           </div>
-        </>
+        </div>
       ) : (
         <div className="w-full h-full flex flex-col items-center justify-center bg-gray-100 text-gray-400 gap-2 p-2 text-center no-print">
           <ImageIcon className="w-8 h-8 opacity-20" />

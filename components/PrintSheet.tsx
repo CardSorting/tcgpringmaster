@@ -21,32 +21,39 @@ export const PrintSheet: React.FC<PrintSheetProps> = ({
 }) => {
   // 1. Determine Page Dimensions (in inches)
   const pageDims = useMemo(() => {
-    return settings.pageSize === PageSize.Letter 
-      ? { width: 8.5, height: 11, label: 'Letter' } 
-      : { width: 8.27, height: 11.69, label: 'A4' }; // A4
+    if (settings.pageSize === PageSize.Letter) return { width: 8.5, height: 11, label: 'Letter' };
+    if (settings.pageSize === PageSize.A4) return { width: 8.27, height: 11.69, label: 'A4' };
+    return { width: 4, height: 6, label: '4x6' };
   }, [settings.pageSize]);
 
   // 2. Determine Card Dimensions (in inches)
   const cardDims = useMemo(() => {
+    let dims: { width: number; height: number; rotated?: boolean };
     if (templateType === 'large-button') {
-      return { width: 3.5, height: 3.5 };
+      dims = { width: 3.5, height: 3.5 };
+    } else if (templateType === 'pinback-button') {
+      dims = { width: 2.5, height: 2.5 };
+    } else {
+      // Trading Card
+      // Special case for 4x6: "Two up rotated to the left"
+      if (settings.pageSize === PageSize.Photo4x6) {
+        dims = { width: 3.5, height: 2.5, rotated: true };
+      } else {
+        dims = settings.orientation === 'portrait'
+          ? { width: 2.5, height: 3.5 }
+          : { width: 3.5, height: 2.5 };
+      }
     }
-    if (templateType === 'pinback-button') {
-      return { width: 2.5, height: 2.5 };
-    }
-    // Trading Card
-    return settings.orientation === 'portrait'
-      ? { width: 2.5, height: 3.5 }
-      : { width: 3.5, height: 2.5 };
-  }, [settings.orientation, templateType]);
+    return dims;
+  }, [settings.orientation, templateType, settings.pageSize]);
 
   // 3. Calculate Grid Capacity
   // We define safety margins. 
   // SAFE_MARGIN_Y is increased to 1.5" (0.75" top/bottom) to prevent bottom-edge clipping 
   // and effectively removes the third row for standard trading cards, centering the rest.
   // SAFE_MARGIN_X is kept tight (0.5") to ensure 3 columns fit on A4 widths.
-  const SAFE_MARGIN_X = 0.5;
-  const SAFE_MARGIN_Y = 1.5;
+  const SAFE_MARGIN_X = settings.pageSize === PageSize.Photo4x6 ? 0.1 : 0.5;
+  const SAFE_MARGIN_Y = settings.pageSize === PageSize.Photo4x6 ? 0.1 : 1.5;
 
   const columns = Math.floor((pageDims.width - SAFE_MARGIN_X) / cardDims.width); 
   const rows = Math.floor((pageDims.height - SAFE_MARGIN_Y) / cardDims.height);
@@ -123,6 +130,7 @@ export const PrintSheet: React.FC<PrintSheetProps> = ({
                   onUpdate={onUpdateCard}
                   onRemove={onRemoveCard}
                   onGenerateClick={onGenerateClick}
+                  rotate={cardDims.rotated ? -90 : 0}
                 />
               ))}
             </div>

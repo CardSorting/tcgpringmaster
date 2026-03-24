@@ -1,0 +1,5 @@
+{
+  "name": "TCG Print Master",
+  "description": "A professional tool to format, generate, and print custom trading cards (2.5\" x 3.5\") in a 3-up print-ready layout. Features AI card art generation.",
+  "requestFramePermissions": []
+}

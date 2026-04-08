@@ -97,7 +97,7 @@ export const PrintSheet: React.FC<PrintSheetProps> = ({
 
            {/* The Physical Sheet */}
            <div 
-            className="bg-white shadow-xl print:shadow-none relative print:break-after-page mx-auto transition-all duration-300"
+            className="bg-white shadow-xl print:shadow-none relative print:break-after-page mx-auto transition-all duration-300 print:block print:m-0"
             style={{
               width: `${pageDims.width}in`,
               height: `${pageDims.height}in`,

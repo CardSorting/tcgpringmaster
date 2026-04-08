@@ -19,10 +19,20 @@
           margin: 0;
           size: auto;
         }
-        body {
-          margin: 0;
-          padding: 0;
-          background: white;
+        html, body, #root {
+          height: auto !important;
+          overflow: visible !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+        /* Reset any fixed/absolute positioning or overflow that might break printing */
+        .min-h-screen, .h-screen, .overflow-hidden, .overflow-y-auto, .flex, .flex-col, .flex-1 {
+          height: auto !important;
+          overflow: visible !important;
+          position: static !important;
+          display: block !important;
+          width: auto !important;
+          max-width: none !important;
         }
         .no-print {
           display: none !important;

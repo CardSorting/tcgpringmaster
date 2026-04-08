@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { Printer, Layout, Sparkles, Plus, Trash2, Settings2, Download, X, Wand2, Circle, RectangleVertical, Disc } from 'lucide-react';
+import { Printer, Layout, Sparkles, Plus, Trash2, Settings2, Download, X, Wand2, Circle, RectangleVertical, Disc, Upload } from 'lucide-react';
 import { PrintSheet } from './components/PrintSheet';
 import { CardData, PrintSettings, PageSize, AIState, TemplateType } from './types';
 import { generateCardImage } from './services/geminiService';
@@ -23,6 +23,7 @@ const App: React.FC = () => {
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiState, setAiState] = useState<AIState>({ isGenerating: false, error: null });
+  const bulkUploadRef = React.useRef<HTMLInputElement>(null);
 
   const handleUpdateCard = useCallback((id: string, updates: Partial<CardData>) => {
     setCards(prev => prev.map(c => c.id === id ? { ...c, ...updates } : c));
@@ -63,6 +64,47 @@ const App: React.FC = () => {
     } catch (err: any) {
       setAiState({ isGenerating: false, error: err.message || "Failed to generate image" });
     }
+  };
+
+  const handleBulkUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []) as File[];
+    if (files.length === 0) return;
+
+    const readers = files.map(file => {
+      return new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          resolve(event.target?.result as string);
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    Promise.all(readers).then(imageUrls => {
+      setCards(prev => {
+        const newCards = [...prev];
+        let imageIdx = 0;
+
+        // First fill empty slots
+        for (let i = 0; i < newCards.length && imageIdx < imageUrls.length; i++) {
+          if (!newCards[i].imageUrl) {
+            newCards[i] = { ...newCards[i], imageUrl: imageUrls[imageIdx] };
+            imageIdx++;
+          }
+        }
+
+        // Then add new slots for remaining images
+        while (imageIdx < imageUrls.length) {
+          newCards.push({ id: uuidv4(), imageUrl: imageUrls[imageIdx] });
+          imageIdx++;
+        }
+
+        return newCards;
+      });
+      
+      // Reset input
+      if (bulkUploadRef.current) bulkUploadRef.current.value = '';
+    });
   };
 
   return (
@@ -188,6 +230,12 @@ const App: React.FC = () => {
                 >
                   <Plus size={16} /> Add Empty Slot
                 </button>
+                <button 
+                  onClick={() => bulkUploadRef.current?.click()}
+                  className="w-full flex items-center justify-center gap-2 border border-indigo-200 bg-indigo-50 text-indigo-700 px-4 py-2 rounded-lg hover:bg-indigo-100 transition-colors text-sm font-medium"
+                >
+                  <Upload size={16} /> Bulk Upload Images
+                </button>
                  <button 
                   onClick={clearAll}
                   className="w-full flex items-center justify-center gap-2 border border-red-200 bg-red-50 text-red-600 px-4 py-2 rounded-lg hover:bg-red-100 transition-colors text-sm font-medium"
@@ -290,6 +338,15 @@ const App: React.FC = () => {
           </div>
         </div>
       )}
+
+      <input 
+        type="file"
+        ref={bulkUploadRef}
+        onChange={handleBulkUpload}
+        multiple
+        accept="image/*"
+        className="hidden"
+      />
     </div>
   );
 };
